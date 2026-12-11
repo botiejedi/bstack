@@ -84,7 +84,7 @@ Never rely on provider defaults (defaults vary across providers and may sit at
 | Seat 1 | Claude Opus 5.5 | `claudeAgent` / `claude-opus-5-5` | `effort: "high"` | Start with failure modes, security & tradeoffs |
 | Seat 2 | Claude Fable 5.2 | `claudeAgent` / `claude-fable-5-2` | `effort: "high"` | Start with execution, sequencing & rollout reality |
 | Seat 3 | GPT Sol 6.1 | `codex` / `gpt-6.1-sol` | `reasoningEffort: "high"` | Start with formal contracts, invariants & premises |
-| Seat 4 | GPT 6 Astra | `codex` / `gpt-6-astra` | `reasoningEffort: "high"` | Start with cold-read clarity, audience & maintainability |
+| Seat 4 | GPT 6.3 Astra | `codex` / `gpt-6.3-astra` | `reasoningEffort: "high"` | Start with cold-read clarity, audience & maintainability |
 | Seat 5 | Gemini 4 Neon | `antigravity` / `gemini-4-neon` | `thought_level: "high"` | None (pure unscoped full-spectrum) |
 | Chairman | Claude Opus 5.5 | `claudeAgent` / `claude-opus-5-5` | `effort: "high"` | Separate fresh agent; full mode only |
 
@@ -93,7 +93,7 @@ Never rely on provider defaults (defaults vary across providers and may sit at
 Default light lineup (one flagship per provider, zero focus cues):
 
 - **Seat 1:** Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`, `effort: "high"`) — or `claude-fable-5-2` for operational/rollout-heavy plans.
-- **Seat 2:** GPT 6 Astra (`codex` / `gpt-6-astra`, `reasoningEffort: "high"`) — or `gpt-6.1-sol` for formal contract/invariant checks.
+- **Seat 2:** GPT 6.3 Astra (`codex` / `gpt-6.3-astra`, `reasoningEffort: "high"`) — or `gpt-6.1-sol` for formal contract/invariant checks.
 - **Seat 3:** Gemini 4 Neon (`antigravity` / `gemini-4-neon`, `thought_level: "high"`).
 
 ### Dispatch, fallback and provider rules
@@ -107,6 +107,7 @@ Default light lineup (one flagship per provider, zero focus cues):
   `cursor`.
 - **Pinned models:** if the user pins or bans specific model versions (in the
   request, `CLAUDE.md` or `AGENTS.md`), honour that over the roster above.
+- **Sol watch:** Seat 3 swaps to GPT 6.3 Sol once it is available; the host checks for it at each run start.
 - **Verified fallback (pre-approved):** if any standing seat's model is missing
   from `orchestrator_capabilities`, blocked by usage limits, or fails after one
   retry, seat **Grok 4.7** (`grok` / `grok-4.7`, `reasoningEffort: "high"`) in
@@ -411,7 +412,7 @@ Mode: full. Rounds: 2.
 | Seat 1 | Claude Opus 5.5 (`claudeAgent`, high) | Failure modes & tradeoffs | 6/10 | 9/10 |
 | Seat 2 | Claude Fable 5.2 (`claudeAgent`, high) | Execution & rollout | 7/10 | 9/10 |
 | Seat 3 | GPT Sol 6.1 (`codex`, high) | Contracts & premises | 8/10 | 9/10 |
-| Seat 4 | GPT 6 Astra (`codex`, high) | Cold-read clarity | 8/10 | 9/10 |
+| Seat 4 | GPT 6.3 Astra (`codex`, high) | Cold-read clarity | 8/10 | 9/10 |
 | Seat 5 | Gemini 4 Neon (`antigravity`, high) | Unscoped | 8/10 | 9/10 |
 
 Votes (round 1): Seat 2 (2), Seat 1 (1), Seat 4 (1), Seat 5 (1), Seat 3 (0).
