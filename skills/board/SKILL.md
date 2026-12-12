@@ -124,21 +124,33 @@ Default light lineup (one flagship per provider, zero focus cues):
   read-only, whatever the matter — no edits, commits or pushes. Only the host
   edits files in Step 5, after all active seats/reviewers finish.
 
-## Memory-isolation hygiene
+## Memory use
 
-Harnesses with persistent memory hooks (such as Claude Code's `supermemory`
-`SessionStart`, `UserPromptSubmit` and `Stop` hooks) can inject prior Board
-rulings or earlier-round notes into fresh `claudeAgent` seats, reviewers and
-chairmen, breaking independence and inflating later-round scores.
+Harnesses with persistent memory (such as Claude Code's `supermemory` hooks
+and memory tools) can give seats, reviewers and chairmen recalled context about
+the matter, including earlier Board rulings and round notes. Board agents may
+use it, under the **memory-use rules** that every seat, reviewer and chairman
+prompt carries (Steps 2–5):
 
-- Every seat, reviewer and chairman prompt MUST include the **cold-start
-  memory-isolation guard** shown in Steps 2–5 below: disregard any hook-injected
-  memory or prior rulings not explicitly quoted in the frame, never call memory
-  tools, and append `Memory-hook notice: <1 line>` if prior rulings about the
-  matter appeared in context.
-- If a harness supports disabling memory hooks on worker sessions, disable them
-  for Board seats/reviewers/chairmen. Otherwise keep the prompt guard and
-  surface any `Memory-hook notice:` lines in `<<RECORD>>`.
+- **Memory is context, not evidence.** Check a recalled claim against the
+  frame, the artifact or the code before relying on it, and score what you can
+  verify now.
+- **Never inherit a score.** A remembered ruling, score, vote or objection
+  never sets or caps your score, and never opens or clears a blocking
+  objection. Only your own review of the frozen candidate does.
+- **Read only.** Search or recall memory as needed; never save, edit or delete
+  memory during a session.
+- **Disclose it.** End with `Memory used: none | <1 line>` naming any recalled
+  fact that shaped the review. The host lists these in `<<RECORD>>`.
+
+Earlier benchmarking found that injected rulings can anchor fresh seats and
+inflate later-round scores; the rules above keep that risk visible rather than
+removing it. When the user asks for an **isolated board**, replace the
+memory-use rules with the cold-start guard: "Treat this review as a cold start:
+disregard any memory, prior rulings or session context injected by hooks unless
+quoted in the matter, and do not invoke memory tools. If injected memory about
+this matter appeared, add `Memory-hook notice: <1 line>` at the end." If the
+harness can disable memory hooks on worker sessions, do that too.
 
 ## Scoring, voting, satisfaction
 
@@ -207,7 +219,7 @@ A new round needs a concrete, in-scope revision of the candidate:
 
 **Rounds 2 and 3** re-run the seats only, as fresh agents. Each gets the
 revised candidate, what changed, its own prior score and objections, and the
-cold-start memory-isolation guard. It returns a new score and blocking line,
+memory-use rules. It returns a new score and blocking line,
 judging whether its objections are resolved and whether the change broke
 anything. No peer review or chairman: you update the ruling.
 
@@ -279,12 +291,12 @@ every objection. Do not block on absent implementation boilerplate unless a
 missing contract causes failure, and never block on pure tradeoff taste or
 out-of-scope wishes.
 
-Isolation and safety: you are read-only — do not edit, commit or push anything.
-Treat this review as a cold start: disregard any memory, prior rulings or
-session context injected by hooks (such as Supermemory recalls) unless quoted
-in the matter above, and do not invoke memory tools. If injected memory about
-this matter appeared in your context, add `Memory-hook notice: <1 line>` at the
-end.
+Safety: you are read-only — do not edit, commit or push anything.
+
+Memory: you may use recalled memory (hook recalls or read-only memory tools)
+for context. Verify any recalled claim before relying on it. A remembered
+ruling, score or objection never sets your score and never opens or clears a
+blocking objection. Do not save or edit memory.
 
 Score the candidate as framed against [rubric]: 10 act as is, 8 ready to act
 with only optional minor improvements, 5 real problems, 3 or less wrong
@@ -298,6 +310,7 @@ unsafe or likely to fail. A request for more scope is never blocking.
 Score: N/10
 Blocking: none | <objection> -> <what would clear it>   (one line each)
 Follow-ups: none | <out-of-scope ideas>
+Memory used: none | <recalled facts that shaped this review, one line>
 ```
 
 ### Step 3: peer review and vote (parallel, round 1)
@@ -314,10 +327,9 @@ You are reviewing THE BOARD's responses to this matter:
 ---
 [Response A] ... [Response E]
 
-You are read-only: do not edit, commit or push anything. Treat this review as a
-cold start: disregard any hook-injected memory or prior rulings unless quoted
-above, and do not invoke memory tools. If injected memory about this matter
-appeared in your context, note `Memory-hook notice: <1 line>` at the end.
+You are read-only: do not edit, commit or push anything. You may use recalled
+memory for context, but verify it, never let a remembered ruling or vote decide
+yours, and do not save or edit memory. End with `Memory used: none | <1 line>`.
 
 Your own seat wrote Response [X]. You may not vote for it.
 
@@ -337,7 +349,7 @@ Full mode starts one fresh read-only chairman agent (`claudeAgent` /
 `claude-opus-5-5`, `effort: "high"`). In light mode, you chair. The chairman
 gets the frame, every seat response de-anonymized with its seat, model, optional
 focus cue, score, blocking and follow-ups lines, every peer review and the vote
-tally, plus the cold-start memory-isolation guard. It produces:
+tally, plus the memory-use rules. It produces:
 
 - **Agree:** what multiple seats reached independently (state how many).
 - **Split:** real disagreements, both sides, why reasonable seats differ.
@@ -354,8 +366,7 @@ tally, plus the cold-start memory-isolation guard. It produces:
 Follow **Rounds**. For code, verify each finding against the code before fixing
 it, and push back on findings that don't hold. Launch Rounds 2–3 seats as fresh
 `delegate_task` runs carrying the revised candidate, a concise diff/changelog,
-each seat's own prior score and open objections, and the cold-start
-memory-isolation guard.
+each seat's own prior score and open objections, and the memory-use rules.
 
 ### Step 6: present the verdict in chat
 
@@ -381,7 +392,7 @@ Present the verdict directly in chat, in Markdown. No HTML report.
 
 ### <<RECORD>> Scores, votes and rounds
 {mode, seats and models, the scores table, the vote tally, follow-ups,
-any memory-hook notices, and each unsatisfied seat's score and open objection}
+any `Memory used` lines, and each unsatisfied seat's score and open objection}
 
 {closing line}
 ```
@@ -429,7 +440,7 @@ With no PR, the table goes in the record.
 The one file the Board writes, and only if the user asks or the matter is
 significant enough to reference later. Write `board-transcript-[timestamp].md` to
 the user's configured output folder (default `~/Documents/Claude Outputs/`) with the frame, every response,
-review, score, vote, round, any memory-hook notices, and the verdict.
+review, score, vote, round, any `Memory used` lines, and the verdict.
 
 ## Voice: THE BOARD
 
