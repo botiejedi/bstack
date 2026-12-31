@@ -46,6 +46,7 @@ Many skills expect a local tool or MCP server (for example the Apple skills use 
 | Skill | What it does |
 | --- | --- |
 | `handoff` | Checkpoints progress before compaction or the end of a session |
+| [`skydive`](skills/skydive/SKILL.md) | Send a typed desktop task to ChatGPT Skydive on demand from T3 Code on Windows or macOS |
 | `agent-context-management` | Strategies for long context windows |
 | `central-skill-registry` / `cross-agent-skill-distribution` | Keeps one skill library in sync across agents and verifies it |
 | `mods` | Recommends Claude Code plugins and writes usage guides |
